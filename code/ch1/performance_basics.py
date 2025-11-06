@@ -48,7 +48,7 @@ def main() -> None:
         torch.nn.ReLU(),
         torch.nn.Linear(256, 10),
     ).to(device)
-    model = torch.compile(model, moode="reduce-overhead", fullgraph=False, dynamic=False)
+    model = torch.compile(model, mode="reduce-overhead", fullgraph=False, dynamic=False)
     measure_goodput(model, device)
 
 
