@@ -122,29 +122,30 @@ else
     exit 1
 fi
 
-# Ensure open kernel modules are enabled for Blackwell GPUs
-MODPROBE_CONF="/etc/modprobe.d/nvidia-open.conf"
-if [[ ! -f "$MODPROBE_CONF" ]] || ! grep -q "NVreg_OpenRmEnableUnsupportedGpus=1" "$MODPROBE_CONF"; then
-    echo "Configuring NVIDIA open kernel modules for Blackwell GPUs..."
-    cat <<'EOF' > "$MODPROBE_CONF"
-options nvidia NVreg_OpenRmEnableUnsupportedGpus=1 NVreg_RestrictProfilingToAdminUsers=0
-EOF
-    update-initramfs -u
-    if lsmod | grep -q "^nvidia"; then
-        echo "Reloading NVIDIA kernel modules to enable profiling counters..."
-        systemctl stop nvidia-persistenced >/dev/null 2>&1 || true
-        for module in nvidia_uvm nvidia_peermem nvidia_modeset nvidia_drm nvidia; do
-            if lsmod | grep -q "^${module}"; then
-                modprobe -r "${module}" >/dev/null 2>&1 || true
-            fi
-        done
-        modprobe nvidia NVreg_OpenRmEnableUnsupportedGpus=1 NVreg_RestrictProfilingToAdminUsers=0 >/dev/null 2>&1 || true
-        for module in nvidia_modeset nvidia_uvm nvidia_peermem; do
-            modprobe "${module}" >/dev/null 2>&1 || true
-        done
-        systemctl start nvidia-persistenced >/dev/null 2>&1 || true
-    fi
-fi
+# Commenting out for now, since it leads to errors in vast.ai servers
+# # Ensure open kernel modules are enabled for Blackwell GPUs
+# MODPROBE_CONF="/etc/modprobe.d/nvidia-open.conf"
+# if [[ ! -f "$MODPROBE_CONF" ]] || ! grep -q "NVreg_OpenRmEnableUnsupportedGpus=1" "$MODPROBE_CONF"; then
+#     echo "Configuring NVIDIA open kernel modules for Blackwell GPUs..."
+#     cat <<'EOF' > "$MODPROBE_CONF"
+# options nvidia NVreg_OpenRmEnableUnsupportedGpus=1 NVreg_RestrictProfilingToAdminUsers=0
+# EOF
+#     update-initramfs -u
+#     if lsmod | grep -q "^nvidia"; then
+#         echo "Reloading NVIDIA kernel modules to enable profiling counters..."
+#         systemctl stop nvidia-persistenced >/dev/null 2>&1 || true
+#         for module in nvidia_uvm nvidia_peermem nvidia_modeset nvidia_drm nvidia; do
+#             if lsmod | grep -q "^${module}"; then
+#                 modprobe -r "${module}" >/dev/null 2>&1 || true
+#             fi
+#         done
+#         modprobe nvidia NVreg_OpenRmEnableUnsupportedGpus=1 NVreg_RestrictProfilingToAdminUsers=0 >/dev/null 2>&1 || true
+#         for module in nvidia_modeset nvidia_uvm nvidia_peermem; do
+#             modprobe "${module}" >/dev/null 2>&1 || true
+#         done
+#         systemctl start nvidia-persistenced >/dev/null 2>&1 || true
+#     fi
+# fi
 
 # Update system packages
 echo ""
