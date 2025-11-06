@@ -5,7 +5,9 @@ from __future__ import annotations
 import time
 import torch
 
-from arch_config import compile_model  # Local helper ensures TF32 defaults & compilation.
+# Commenting out as arch_config module does not get built during the setup process.
+# Replacing arch_config.compile_model with torch.coompile
+# from arch_config import compile_model  # Local helper ensures TF32 defaults & compilation.
 
 
 def measure_goodput_original(model: torch.nn.Module, device: torch.device, iterations: int = 20) -> None:
@@ -225,7 +227,7 @@ def main() -> None:
         torch.nn.ReLU(),
         torch.nn.Linear(256, 10),
     ).to(device)
-    model_pinned = compile_model(model_pinned, mode="reduce-overhead", fullgraph=False, dynamic=False)
+    model_pinned = torch.compile(model_pinned, mode="reduce-overhead", fullgraph=False, dynamic=False)
     measure_goodput_with_pinned_memory(model_pinned, device, iterations=20)
     
     # Test 3: CUDA Graphs with larger batch

@@ -5,7 +5,9 @@ from __future__ import annotations
 import time
 import torch
 
-from arch_config import compile_model  # Local helper applies TF32 + torch.compile defaults.
+# Commenting out as arch_config module does not get built during the setup process.
+# Replacing arch_config.compile_model with torch.coompile
+# from arch_config import compile_model  # Local helper applies TF32 + torch.compile defaults.
 
 
 def measure_goodput(model: torch.nn.Module, device: torch.device, iterations: int = 20) -> None:
@@ -46,7 +48,7 @@ def main() -> None:
         torch.nn.ReLU(),
         torch.nn.Linear(256, 10),
     ).to(device)
-    model = compile_model(model, mode="reduce-overhead", fullgraph=False, dynamic=False)
+    model = torch.compile(model, moode="reduce-overhead", fullgraph=False, dynamic=False)
     measure_goodput(model, device)
 
 
